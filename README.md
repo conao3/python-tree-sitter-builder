@@ -1,4 +1,12 @@
-# tree-sitter-builder
+<p align="center"><img src="docs/assets/banner.png" alt="tree-sitter-builder: Clone, build and manage tree-sitter parsers from the command line" width="880"></p>
+
+<p align="center"><strong>Clone, build and manage tree-sitter parsers from the command line</strong></p>
+
+<p align="center"><a href="https://github.com/conao3/python-tree-sitter-builder/stargazers"><img src="https://img.shields.io/github/stars/conao3/python-tree-sitter-builder?style=flat" alt="GitHub stars"></a></p>
+
+<p align="center"><a href="#installation">Installation</a> | <a href="#usage">Usage</a> | <a href="#license">License</a></p>
+
+<h1>tree-sitter-builder</h1>
 
 A CLI tool to clone, build, and manage tree-sitter language parsers.
 
