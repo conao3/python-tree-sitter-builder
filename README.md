@@ -15,11 +15,13 @@ A CLI tool to clone, build, and manage tree-sitter language parsers.
 - Clone tree-sitter grammar repositories from GitHub or any Git URL
 - Build parser shared libraries automatically
 - Manage multiple grammars with simple commands
-- XDG-compliant directory structure
+- Keep separate sets of checkouts and parsers in configurable data directories
 
 ## Requirements
 
-- Python 3.11+
+- Python 3.11 or newer
+- Git for cloning or updating checkouts
+- A C compiler, and a C++ compiler for grammars with a C++ scanner
 
 ## Installation
 
@@ -51,12 +53,33 @@ You can also specify a full Git URL:
 tree-sitter-builder build https://github.com/tree-sitter/tree-sitter-python
 ```
 
-Repositories are cloned to `$XDG_DATA_HOME/tree-sitter-builder/repos/`.
+Checkouts live in `~/.cache/tree-sitter-builder/repos/` by default.
+Built libraries go in the sibling `build/` directory.
+The checkout must include generated `src/parser.c`;
+this tool compiles the generated source rather than running Tree-sitter’s generator.
 
 To rebuild all existing parsers:
 
 ```bash
 tree-sitter-builder build
+```
+
+To build a specific existing checkout without cloning or contacting its remote:
+
+```bash
+tree-sitter-builder build --no-clone conao3/tree-sitter-sql
+```
+
+A failed rebuild leaves the previous shared library in place.
+
+### Use a separate data directory
+
+Place `--data-dir PATH` before the subcommand to select another location.
+Pass the same directory to each command that should use those checkouts and builds:
+
+```bash
+tree-sitter-builder --data-dir ./grammars build conao3/tree-sitter-sql
+tree-sitter-builder --data-dir ./grammars dist conao3/tree-sitter-sql
 ```
 
 ### Get parser path
@@ -65,7 +88,7 @@ Retrieve the path to the built shared library:
 
 ```bash
 tree-sitter-builder dist conao3/tree-sitter-sql
-# Output: /home/user/.local/share/tree-sitter-builder/build/conao3__tree-sitter-sql.so
+# Output: /home/user/.cache/tree-sitter-builder/build/conao3__tree-sitter-sql.so
 ```
 
 ### Update repositories
@@ -99,6 +122,18 @@ Remove all built shared libraries:
 ```bash
 tree-sitter-builder clean
 ```
+
+You can also run the same CLI with `python -m tree_sitter_builder`.
+
+## Development
+
+With the project installed, run the test suite with:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The tests use local Git and compiler fixtures; they do not fetch remote repositories.
 
 ## License
 
