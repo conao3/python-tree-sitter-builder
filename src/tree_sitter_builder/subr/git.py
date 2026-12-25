@@ -23,7 +23,7 @@ def get_repo_name(repository: str) -> str:
         raise ValueError("Invalid repository name")
 
     if "://" in repository:
-        match = re.search(r"://(.*?)(?:\.[^/.]*)?$", repository)
+        match = re.search(r"://(.*?)(?:\.git)?$", repository)
         if match is None or not match.group(1):
             raise ValueError("Invalid repository URL")
         repository = match.group(1)

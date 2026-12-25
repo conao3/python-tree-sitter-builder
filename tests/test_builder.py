@@ -269,6 +269,15 @@ class RepositoryNameTests(unittest.TestCase):
             with self.subTest(selector=selector):
                 self.assertEqual(git.get_repo_name(selector), expected)
 
+    def test_url_names_strip_only_git_suffix(self):
+        examples = {
+            "https://example.org/org/grammar.one": "example.org__org__grammar.one",
+            "https://example.org/org/grammar.two.git": "example.org__org__grammar.two",
+        }
+        for selector, expected in examples.items():
+            with self.subTest(selector=selector):
+                self.assertEqual(git.get_repo_name(selector), expected)
+
     def test_reject_unusable_names(self):
         for selector in ("", " ", ".", "..", "https://"):
             with self.subTest(selector=selector):
