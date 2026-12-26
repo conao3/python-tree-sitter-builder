@@ -1,0 +1,25 @@
+{
+  "stage": 1,
+  "scope": ["src/**", "tests/**"],
+  "findings": [
+    {
+      "id": "S1",
+      "category": "redundant wrapper logic",
+      "location": "src/tree_sitter_builder/__main__.py:16-22",
+      "evidence": "get_data_dir defaults to None, so omitting an explicit None has no effect."
+    },
+    {
+      "id": "S2",
+      "category": "duplicated logic",
+      "location": "src/tree_sitter_builder/lib/main.py:61-66",
+      "evidence": "build and library_path both normalize the same repository selector."
+    },
+    {
+      "id": "S3",
+      "category": "bug",
+      "location": "src/tree_sitter_builder/__main__.py:68",
+      "evidence": "list prints org/my/grammar for org/my__grammar because both encode to org__my__grammar."
+    }
+  ],
+  "no_findings": ["tests that cannot fail", "comments repeating code", "dead legacy paths", "fixed sleeps"]
+}

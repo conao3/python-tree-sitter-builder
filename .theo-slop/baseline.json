@@ -1,0 +1,23 @@
+{
+  "base": "090b2212ea8620504d2e39382397c272f75b7554",
+  "environment": "Codex Cloud, CPython 3.11.18, PyYAML 6.0.5, setuptools 84.2.1",
+  "command": "PYTHONPATH=\"$PWD/src\" CC=gcc CXX=g++ python -m unittest discover -s tests -v",
+  "wall_seconds": [
+    7.50359,
+    7.013224,
+    6.90398,
+    7.890174,
+    6.413954,
+    7.689116,
+    7.358587,
+    6.608084,
+    7.866588,
+    7.329258
+  ],
+  "median_seconds": 7.3439225,
+  "tests_per_run": 17,
+  "skips": 0,
+  "failures": 0,
+  "errors": 0,
+  "observed_flakes": 0
+}

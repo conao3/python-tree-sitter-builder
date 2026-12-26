@@ -1,0 +1,39 @@
+tree-sitter-builder = tree_sitter_builder.__main__:main
+python -m tree_sitter_builder
+[--data-dir PATH] {build [--no-clone] [repository], dist repository, update, list, remove repository, clean}
+
+Package root exports no functions. Module-level non-private definitions and re-exports follow.
+
+tree_sitter_builder.__main__
+main_build(args: argparse.Namespace)
+main_dist(args: argparse.Namespace)
+main_update(args: argparse.Namespace)
+main_list(args: argparse.Namespace)
+main_remove(args: argparse.Namespace)
+main_clean(args: argparse.Namespace)
+parse_args(argv: list[str] | None = None) -> argparse.Namespace
+main(argv: list[str] | None = None)
+
+tree_sitter_builder.lib
+dir
+main
+
+tree_sitter_builder.lib.dir
+get_data_dir(override: pathlib.Path | None = None) -> pathlib.Path
+get_repo_dir(data_dir: pathlib.Path) -> pathlib.Path
+get_build_dir(data_dir: pathlib.Path) -> pathlib.Path
+
+tree_sitter_builder.lib.main
+build_library(output_path: pathlib.Path, repo_path: pathlib.Path)
+library_path(repository: str, build_dir: pathlib.Path) -> pathlib.Path
+build(repository: str, repo_dir: pathlib.Path, build_dir: pathlib.Path)
+
+tree_sitter_builder.subr
+git
+
+tree_sitter_builder.subr.git
+get_repo_url(repository: str) -> str
+get_repo_name(repository: str) -> str
+iter_repositories(dir: pathlib.Path, *, git_only: bool = False) -> collections.abc.Iterator[pathlib.Path]
+clone(url: str, dir: pathlib.Path, name: str)
+pull(dir: pathlib.Path, name: str)
