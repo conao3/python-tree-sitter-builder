@@ -1,0 +1,46 @@
+{
+  "stage": 2,
+  "auditor_commit": "4d8a35da511b422301986bbc667bda7cae485b86",
+  "counts": {"survived": 3, "disproved": 2, "vetoed": 0},
+  "workflow_actions_lock_needed": false,
+  "findings": [
+    {
+      "id": "S1",
+      "status": "survived",
+      "reason": "The None branch only passes the default implicitly. Missing, None and explicit overrides agree. Keep the helper and getattr."
+    },
+    {
+      "id": "S2",
+      "status": "disproved",
+      "reason": "Repeated calls confirmed, but the conversion has a single implementation. No incorrect path or material speedup established. Preserve standalone library_path and build."
+    },
+    {
+      "id": "S3",
+      "status": "survived",
+      "reason": "list changes org/my__grammar to org/my/grammar. Both resolve locally but generate different GitHub URLs. Preserve existing checkout and library names."
+    },
+    {
+      "id": "10wh",
+      "source": "10wh.md",
+      "status": "survived",
+      "reason": "Avoiding compiler imports on list exceeded 1.5x in both run orders. Only list startup was measured.",
+      "median_ratio": 2.337648,
+      "fourth_smallest_ratio": 2.217245,
+      "pairs_ns_A_B": [
+        [427577522, 225903354], [474555236, 176167163],
+        [419384037, 189146463], [422628098, 180335412],
+        [416980616, 173298347], [403062251, 212968850],
+        [420138112, 182430646], [425912005, 217342186],
+        [467806953, 186576893], [422260461, 181794107],
+        [402241446, 171062612], [410234446, 175490267],
+        [400236026, 170528369]
+      ]
+    },
+    {
+      "id": "CI",
+      "source": "ci-wins.md",
+      "status": "disproved",
+      "reason": "One local warm install omits cache transfer and misses. No net hosted CI win established."
+    }
+  ]
+}
