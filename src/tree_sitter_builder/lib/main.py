@@ -1,14 +1,25 @@
+import importlib
 import logging
 import pathlib
+import sys
 import tempfile
-
-from setuptools._distutils.ccompiler import new_compiler
-from setuptools._distutils.sysconfig import customize_compiler
-from setuptools._distutils.unixccompiler import UnixCCompiler
 
 from .. import subr
 
 logger = logging.getLogger(__name__)
+
+# Resolved on first use: importing setuptools is slow, and only builds need it.
+_COMPILER_MODULES = {
+    "new_compiler": "setuptools._distutils.ccompiler",
+    "customize_compiler": "setuptools._distutils.sysconfig",
+    "UnixCCompiler": "setuptools._distutils.unixccompiler",
+}
+
+
+def __getattr__(name: str):
+    if name in _COMPILER_MODULES:
+        return getattr(importlib.import_module(_COMPILER_MODULES[name]), name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def build_library(output_path: pathlib.Path, repo_path: pathlib.Path):
@@ -29,10 +40,12 @@ def build_library(output_path: pathlib.Path, repo_path: pathlib.Path):
     source_paths = [parser] if scanner is None else [parser, scanner]
     cpp = scanner is not None and scanner.suffix != ".c"
 
-    compiler = new_compiler()
-    unix_compiler = isinstance(compiler, UnixCCompiler)
+    # Look up through the module so that patched compiler symbols are honored.
+    this = sys.modules[__name__]
+    compiler = this.new_compiler()
+    unix_compiler = isinstance(compiler, this.UnixCCompiler)
     if unix_compiler:
-        customize_compiler(compiler)
+        this.customize_compiler(compiler)
 
     with tempfile.TemporaryDirectory(suffix="tree_sitter_language") as out_dir:
         object_paths = []

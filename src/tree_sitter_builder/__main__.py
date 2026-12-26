@@ -6,20 +6,23 @@ import shutil
 import subprocess
 
 import yaml
-from setuptools._distutils.errors import CCompilerError, DistutilsError
 
 from . import lib, subr
 
 logger = logging.getLogger("tree_sitter_builder.cli")
 
 
+def __getattr__(name: str):
+    # Importing setuptools dominates startup, and only builds need it.
+    if name in {"CCompilerError", "DistutilsError"}:
+        from setuptools._distutils import errors
+
+        return getattr(errors, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 def _data_dir(args: argparse.Namespace) -> pathlib.Path:
-    override = getattr(args, "data_dir", None)
-    return (
-        lib.dir.get_data_dir(override)
-        if override is not None
-        else lib.dir.get_data_dir()
-    )
+    return lib.dir.get_data_dir(getattr(args, "data_dir", None))
 
 
 def main_build(args: argparse.Namespace):
@@ -65,7 +68,9 @@ def main_update(args: argparse.Namespace):
 def main_list(args: argparse.Namespace):
     repo_dir = lib.dir.get_repo_dir(_data_dir(args))
     for repository in subr.git.iter_repositories(repo_dir):
-        print(repository.name.replace("__", "/"))
+        name = repository.name
+        # Several separators cannot be decoded reliably; the name itself is a selector.
+        print(name.replace("__", "/") if name.count("__") == 1 else name)
 
 
 def main_remove(args: argparse.Namespace):
@@ -143,13 +148,14 @@ def main(argv: list[str] | None = None):
 
     try:
         args.handler(args)
-    except (
-        OSError,
-        ValueError,
-        subprocess.CalledProcessError,
-        CCompilerError,
-        DistutilsError,
-    ) as e:
+    except (OSError, ValueError, subprocess.CalledProcessError) as e:
+        logger.error("%s", e)
+        raise SystemExit(1) from None
+    except Exception as e:
+        from setuptools._distutils.errors import CCompilerError, DistutilsError
+
+        if not isinstance(e, (CCompilerError, DistutilsError)):
+            raise
         logger.error("%s", e)
         raise SystemExit(1) from None
 

@@ -107,6 +107,9 @@ Show all managed repositories:
 tree-sitter-builder list
 ```
 
+Checkout names with more than one `__` are printed unchanged, since the original
+spelling is ambiguous. Other commands accept either form.
+
 ### Remove a repository
 
 Delete a specific repository and its build artifacts:

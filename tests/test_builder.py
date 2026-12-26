@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tree_sitter_builder.lib.main import build, library_path
+from tree_sitter_builder.lib.main import build, build_library, library_path
 from tree_sitter_builder.subr import git
 
 PARSER = "int fixture_parser(void) { return 7; }\n"
@@ -103,6 +103,39 @@ class BuilderTests(unittest.TestCase):
             list(git.iter_repositories(self.repos, git_only=True)),
             [self.repos / "z__git"],
         )
+
+    def test_list_keeps_names_with_ambiguous_separators(self):
+        self.write_parser(self.repos / "org__my__grammar")
+        library = self.data / "build" / "org__my__grammar.so"
+        library.parent.mkdir()
+        library.touch()
+        listed = self.assert_success(self.cli("list")).strip()
+        self.assertEqual(listed, "org__my__grammar")
+        self.assertEqual(self.dist(listed), library)
+
+    def test_cli_import_defers_setuptools(self):
+        code = (
+            "import sys, tree_sitter_builder.__main__ as cli\n"
+            "assert 'setuptools' not in sys.modules\n"
+            "assert issubclass(cli.CCompilerError, Exception)\n"
+            "assert issubclass(cli.DistutilsError, Exception)\n"
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", code],
+            env=self.env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assert_success(result)
+
+    def test_build_library_uses_patched_compiler(self):
+        checkout = self.repos / "org__grammar"
+        self.write_parser(checkout)
+        with patch("tree_sitter_builder.lib.main.new_compiler") as new_compiler:
+            new_compiler.return_value.compile.return_value = ["parser.o"]
+            build_library(self.root / "grammar.so", checkout)
+        new_compiler.return_value.link_shared_object.assert_called_once()
 
     def test_worktree_metadata_file_counts_as_git(self):
         checkout = self.repos / "example"
@@ -206,6 +239,16 @@ class BuilderTests(unittest.TestCase):
         library = self.dist("org/grammar")
         self.assertEqual(library, self.data / "build" / "org__grammar.so")
         self.assertEqual(ctypes.CDLL(str(library)).fixture_parser(), 29)
+
+    @unittest.skipUnless(HAVE_CC, "requires a C compiler on POSIX")
+    def test_compile_failure_is_logged_without_traceback(self):
+        self.write_parser(self.repos / "org__broken", "not C source\n")
+        for args in (("build",), ("build", "--no-clone", "org/broken")):
+            with self.subTest(args=args):
+                result = self.cli(*args)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("[ERROR]", result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
 
     @unittest.skipUnless(HAVE_CC and HAVE_CXX, "requires C and C++ compilers on POSIX")
     def test_cpp_scanner_extensions(self):
